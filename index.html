@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>韓国語 固有数字＆漢数字タイピングマスター</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+            kr: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            cafe: {
+              bg: '#FAF8F5',
+              card: '#FFFFFF',
+              latte: '#EFE9E1',
+              mocha: '#6F4E37',
+              espresso: '#3E2723',
+              matcha: '#4A7C59',
+              berry: '#D9534F',
+              sino: '#2563EB',
+              sinoBg: '#EFF6FF',
+              native: '#B45309',
+              nativeBg: '#FFFBEB'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #3E2723;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .kr-text {
+      font-family: 'Noto Sans KR', sans-serif;
+      word-break: keep-all;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col max-w-md mx-auto shadow-xl bg-cafe-bg">
+
+  <!-- ヘッダー＆メインタブ -->
+  <header class="bg-white border-b border-stone-200 px-4 py-2.5 sticky top-0 z-20">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <span class="bg-cafe-mocha text-white text-xs font-bold px-2 py-1 rounded-lg">숫자</span>
+        <h1 class="font-bold text-sm sm:text-base text-cafe-espresso tracking-tight">固有数字＆漢数字マスター</h1>
+      </div>
+      <!-- ステータス -->
+      <div class="flex items-center gap-1.5 text-xs font-bold">
+        <div class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full flex items-center gap-1" title="連続正解数">
+          <i class="fa-solid fa-fire text-amber-500"></i>
+          <span id="streak-count">0</span>
+        </div>
+        <div class="bg-stone-100 text-stone-700 px-2.5 py-1 rounded-full">
+          <span id="question-progress">1</span>/10問
+        </div>
+      </div>
+    </div>
+
+    <!-- トップタブ切り替え -->
+    <div class="grid grid-cols-2 gap-1.5 bg-cafe-latte p-1 rounded-xl">
+      <button id="tab-quiz" onclick="switchTab('quiz')" class="py-1.5 text-xs font-bold rounded-lg bg-white text-cafe-espresso shadow-sm transition">
+        <i class="fa-solid fa-keyboard mr-1"></i>練習クイズ
+      </button>
+      <button id="tab-guide" onclick="switchTab('guide')" class="py-1.5 text-xs font-bold rounded-lg text-stone-600 hover:text-cafe-espresso transition">
+        <i class="fa-solid fa-book-open mr-1"></i>ルール＆単位早見表
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 flex flex-col p-3.5 overflow-y-auto">
+
+    <!-- ==================== 1. 練習クイズ画面 ==================== -->
+    <section id="view-quiz" class="flex-1 flex flex-col">
+
+      <!-- 5モード選択スクロールピル -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5">
+        <button onclick="setMode(1)" id="mode-btn-1" class="mode-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-cafe-native text-white border-cafe-native">
+          ① 固有数字のみ
+        </button>
+        <button onclick="setMode(2)" id="mode-btn-2" class="mode-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-white text-stone-600 border-stone-200">
+          ② 固有数字＋単位
+        </button>
+        <button onclick="setMode(3)" id="mode-btn-3" class="mode-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-white text-stone-600 border-stone-200">
+          ③ 漢数字のみ
+        </button>
+        <button onclick="setMode(4)" id="mode-btn-4" class="mode-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-white text-stone-600 border-stone-200">
+          ④ 漢数字＋単位
+        </button>
+        <button onclick="setMode(5)" id="mode-btn-5" class="mode-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-white text-stone-600 border-stone-200">
+          ⑤ ミックス特訓
+        </button>
+      </div>
+
+      <!-- ミックスモード時のみ表示：バッジ表示トグル -->
+      <div id="mix-toggle-bar" class="hidden flex items-center justify-between bg-white border border-stone-200 rounded-xl px-3 py-1.5 mb-2 text-xs">
+        <span class="font-bold text-stone-600">
+          <i class="fa-solid fa-eye-slash text-cafe-mocha mr-1"></i>固有 / 漢数字のヒントバッジ
+        </span>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="show-system-badge-toggle" class="sr-only peer" checked onchange="toggleSystemBadge()">
+          <div class="w-9 h-5 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cafe-mocha"></div>
+        </label>
+      </div>
+
+      <!-- 問題カード -->
+      <div id="question-card" class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 mb-3 relative transition-all">
+        <div class="flex items-center justify-between gap-2 mb-1 min-h-[24px]">
+          <span id="system-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md border">
+            【固有数字】
+          </span>
+          <span id="exception-tag" class="hidden text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>変化・例外あり
+          </span>
+        </div>
+
+        <!-- 問題メイン表示 -->
+        <div class="flex items-center justify-center gap-3 my-2">
+          <div id="q-emoji" class="text-4xl bg-cafe-bg w-14 h-14 rounded-2xl flex items-center justify-center border border-stone-100 shadow-inner flex-shrink-0">
+            🔢
+          </div>
+          <div class="text-left">
+            <div id="q-sub" class="text-xs font-medium text-stone-500 mb-0.5">固有数字で入力 (1〜99)</div>
+            <div id="q-main" class="text-2xl sm:text-3xl font-black text-cafe-espresso tracking-tight">
+              25
+            </div>
+          </div>
+        </div>
+
+        <!-- ヒント表示エリア -->
+        <div id="hint-box" class="hidden mt-2 pt-2 border-t border-dashed border-stone-200 text-xs text-stone-700 bg-amber-50/70 rounded-xl p-2.5 animate-pop">
+          <span class="font-bold text-amber-800"><i class="fa-regular fa-lightbulb mr-1"></i>ヒント：</span>
+          <span id="hint-text"></span>
+        </div>
+      </div>
+
+      <!-- 入力フォーム -->
+      <div class="space-y-2.5">
+        <div class="relative">
+          <input
+            type="text"
+            id="answer-input"
+            lang="ko"
+            inputmode="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="ハングルを入力 (例: 스물다섯)"
+            class="kr-text w-full text-center text-xl font-bold py-3.5 px-4 rounded-2xl border-2 border-stone-300 bg-white focus:border-cafe-mocha focus:outline-none transition shadow-sm"
+          >
+          <button type="button" onclick="clearInput()" id="clear-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1.5">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <!-- 回答 / 次へ ボタン -->
+        <div class="flex gap-2">
+          <button
+            type="button"
+            id="submit-btn"
+            onclick="handlePrimaryAction()"
+            class="flex-1 bg-cafe-mocha hover:bg-cafe-espresso active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-base"
+          >
+            <span>回答する</span>
+            <i class="fa-solid fa-check"></i>
+          </button>
+        </div>
+
+        <!-- サブボタン -->
+        <div id="helper-buttons" class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <button type="button" onclick="showHint('rule')" class="bg-white hover:bg-stone-50 active:bg-stone-100 text-stone-600 border border-stone-200 rounded-xl py-2 px-2 text-xs font-bold transition">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-500 mr-1"></i>ルールヒント
+          </button>
+          <button type="button" onclick="showHint('initial')" class="bg-white hover:bg-stone-50 active:bg-stone-100 text-stone-600 border border-stone-200 rounded-xl py-2 px-2 text-xs font-bold transition">
+            <i class="fa-solid fa-font text-sky-500 mr-1"></i>頭文字ヒント
+          </button>
+          <button type="button" onclick="giveUp()" class="bg-white hover:bg-stone-50 active:bg-stone-100 text-stone-500 border border-stone-200 rounded-xl py-2 px-2 text-xs font-bold transition">
+            <i class="fa-regular fa-eye mr-1"></i>答えを見る
+          </button>
+        </div>
+      </div>
+
+      <!-- 判定フィードバックカード -->
+      <div id="feedback-card" class="hidden mt-3 rounded-2xl p-4 border-2 animate-pop">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="fb-icon" class="text-2xl">⭕</span>
+            <div>
+              <div id="fb-title" class="font-black text-base">正解！</div>
+              <div id="fb-note" class="text-xs text-stone-600"></div>
+            </div>
+          </div>
+          <span id="fb-space-badge" class="hidden text-[10px] font-bold bg-white/80 px-2 py-1 rounded-lg border border-stone-200 text-stone-600 flex-shrink-0">
+            分かち書きOK
+          </span>
+        </div>
+
+        <div class="mt-3 bg-white/90 rounded-xl p-3 border border-black/5">
+          <div class="flex items-center justify-between mb-0.5">
+            <span class="text-[11px] font-bold text-stone-400">正しい表記＆発音目安</span>
+            <span id="fb-system-label" class="text-[10px] font-bold px-1.5 py-0.5 rounded">固有数字</span>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div id="fb-correct-kr" class="kr-text text-2xl font-black text-cafe-espresso">스물다섯</div>
+            <div id="fb-pronunciation" class="text-sm font-bold text-cafe-mocha bg-cafe-latte/70 px-2.5 py-0.5 rounded-lg">
+              スムルダソッ
+            </div>
+          </div>
+          <div id="fb-breakdown" class="mt-1.5 text-xs text-stone-600 border-t border-stone-100 pt-1.5">
+            内訳：20 (스물) ＋ 5 (다섯)
+          </div>
+          <div id="fb-tip" class="hidden mt-1.5 text-[11px] text-amber-800 bg-amber-50 rounded-lg px-2 py-1.5 border border-amber-100">
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 2. リザルト画面（10問ごと） ==================== -->
+    <section id="view-result" class="hidden flex-1 flex flex-col animate-pop">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-stone-200 text-center mb-4">
+        <div class="text-4xl mb-2" id="res-emoji">🎉</div>
+        <h2 class="text-xl font-black text-cafe-espresso mb-1">10問トレーニング完了！</h2>
+        <p class="text-xs text-stone-500 mb-4" id="res-comment">お疲れ様でした！結果を確認しましょう。</p>
+
+        <div class="grid grid-cols-3 gap-2 bg-cafe-bg p-3 rounded-2xl border border-stone-100 mb-4">
+          <div>
+            <div class="text-[11px] text-stone-500 font-bold">正答数</div>
+            <div class="text-xl font-black text-cafe-matcha"><span id="res-score">8</span><span class="text-xs text-stone-400">/10</span></div>
+          </div>
+          <div class="border-x border-stone-200">
+            <div class="text-[11px] text-stone-500 font-bold">正答率</div>
+            <div class="text-xl font-black text-cafe-espresso"><span id="res-rate">80</span>%</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-stone-500 font-bold">最大連続</div>
+            <div class="text-xl font-black text-amber-600"><span id="res-max-streak">5</span></div>
+          </div>
+        </div>
+
+        <button onclick="startNextSet()" class="w-full bg-cafe-mocha hover:bg-cafe-espresso text-white font-bold py-3.5 rounded-2xl shadow-md transition text-sm">
+          <i class="fa-solid fa-rotate-right mr-1.5"></i>次の10問に挑戦する
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 flex-1">
+        <h3 class="font-bold text-sm text-cafe-espresso mb-2.5 flex items-center gap-1.5">
+          <i class="fa-solid fa-clipboard-check text-cafe-mocha"></i>今回の問題ふりかえり
+        </h3>
+        <div id="review-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ルール＆単位早見表画面 ==================== -->
+    <section id="view-guide" class="hidden flex-1 flex flex-col space-y-3 pb-6 animate-pop">
+
+      <!-- サブタブ切り替え -->
+      <div class="grid grid-cols-3 gap-1 bg-stone-200/70 p-1 rounded-xl text-[11px] font-bold">
+        <button onclick="switchGuideTab('native')" id="gtab-native" class="py-1.5 rounded-lg bg-white text-cafe-native shadow-sm transition">
+          固有数字ルール
+        </button>
+        <button onclick="switchGuideTab('sino')" id="gtab-sino" class="py-1.5 rounded-lg text-stone-600 transition">
+          漢数字ルール
+        </button>
+        <button onclick="switchGuideTab('tips')" id="gtab-tips" class="py-1.5 rounded-lg text-stone-600 transition">
+          使い分けのコツ
+        </button>
+      </div>
+
+      <!-- 3-A: 固有数字ルール -->
+      <div id="gview-native" class="space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-amber-100 text-amber-800 text-[11px] font-black px-2 py-0.5 rounded-md">最重要</span>
+            <h2 class="font-bold text-sm text-cafe-espresso">単位がつくと短くなる5つの数字</h2>
+          </div>
+          <p class="text-xs text-stone-600 mb-2.5 leading-relaxed">
+            <strong>1・2・3・4・20</strong>の後ろに単位がつくと形が変化します（11〜14、21〜24…のように1の位が1〜4の場合も同じ）。
+          </p>
+          <div class="grid grid-cols-5 gap-1.5 text-center">
+            <div class="bg-cafe-bg p-2 rounded-xl border border-stone-200">
+              <div class="text-xs font-bold text-stone-400">1</div>
+              <div class="kr-text text-[11px] text-stone-400 line-through">하나</div>
+              <div class="kr-text text-base font-black text-amber-700">한</div>
+              <div class="text-[10px] text-stone-500">ハン</div>
+            </div>
+            <div class="bg-cafe-bg p-2 rounded-xl border border-stone-200">
+              <div class="text-xs font-bold text-stone-400">2</div>
+              <div class="kr-text text-[11px] text-stone-400 line-through">둘</div>
+              <div class="kr-text text-base font-black text-amber-700">두</div>
+              <div class="text-[10px] text-stone-500">トゥ</div>
+            </div>
+            <div class="bg-cafe-bg p-2 rounded-xl border border-stone-200">
+              <div class="text-xs font-bold text-stone-400">3</div>
+              <div class="kr-text text-[11px] text-stone-400 line-through">셋</div>
+              <div class="kr-text text-base font-black text-amber-700">세</div>
+              <div class="text-[10px] text-stone-500">セ</div>
+            </div>
+            <div class="bg-cafe-bg p-2 rounded-xl border border-stone-200">
+              <div class="text-xs font-bold text-stone-400">4</div>
+              <div class="kr-text text-[11px] text-stone-400 line-through">넷</div>
+              <div class="kr-text text-base font-black text-amber-700">네</div>
+              <div class="text-[10px] text-stone-500">ネ</div>
+            </div>
+            <div class="bg-cafe-bg p-2 rounded-xl border border-stone-200">
+              <div class="text-xs font-bold text-stone-400">20</div>
+              <div class="kr-text text-[11px] text-stone-400 line-through">스물</div>
+              <div class="kr-text text-base font-black text-amber-700">스무</div>
+              <div class="text-[10px] text-stone-500">スム</div>
+            </div>
+          </div>
+          <div class="mt-2.5 bg-amber-50 text-amber-900 text-xs p-2 rounded-xl">
+            ※ <strong>21個 = 스물한 개</strong>（20の後ろに1の位が続くときは 스물 のまま！）
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+          <h2 class="font-bold text-sm text-cafe-espresso mb-2">基本の固有数字（1〜10 / 20〜90）</h2>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-cafe-bg p-2.5 rounded-xl space-y-1" id="ref-native-ones"></div>
+            <div class="bg-cafe-bg p-2.5 rounded-xl space-y-1" id="ref-native-tens"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+          <h2 class="font-bold text-sm text-cafe-espresso mb-2">固有数字と使う主な単位</h2>
+          <div class="divide-y divide-stone-100 text-xs" id="ref-native-units"></div>
+        </div>
+      </div>
+
+      <!-- 3-B: 漢数字ルール -->
+      <div id="gview-sino" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-200">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-blue-100 text-blue-800 text-[11px] font-black px-2 py-0.5 rounded-md">例外＆法則</span>
+            <h2 class="font-bold text-sm text-cafe-espresso">漢数字の大事なルール</h2>
+          </div>
+          <ul class="text-xs text-stone-700 space-y-2 leading-relaxed">
+            <li class="flex items-start gap-1.5">
+              <span class="text-blue-600 font-bold">①</span>
+              <span><strong>「1」の省略：</strong> 十(10)・百(100)・千(1,000)の前の「일(1)」は言いません。<br>
+              例：10=<span class="kr-text font-bold">십</span> / 100=<span class="kr-text font-bold">백</span> / 1,000=<span class="kr-text font-bold">천</span></span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="text-rose-600 font-bold">②</span>
+              <span><strong>6月・10月の例外（パッチム脱落）：</strong><br>
+              6月＝<span class="kr-text font-bold text-rose-700">유월</span>（ユウォル ※×육월）<br>
+              10月＝<span class="kr-text font-bold text-rose-700">시월</span>（シウォル ※×십월）</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="text-blue-600 font-bold">③</span>
+              <span><strong>連音化などの発音変化：</strong><br>
+              例：3月(삼월) → [사뭘] サムォル、1000ウォン(천 원) → [처눤] チョヌォン</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+          <h2 class="font-bold text-sm text-cafe-espresso mb-2">基本の漢数字（0〜10 / 桁の単位）</h2>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-cafe-sinoBg/60 p-2.5 rounded-xl space-y-1" id="ref-sino-ones"></div>
+            <div class="bg-cafe-sinoBg/60 p-2.5 rounded-xl space-y-1" id="ref-sino-digits"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+          <h2 class="font-bold text-sm text-cafe-espresso mb-2">漢数字と使う主な単位</h2>
+          <div class="divide-y divide-stone-100 text-xs" id="ref-sino-units"></div>
+        </div>
+      </div>
+
+      <!-- 3-C: 使い分けのコツ -->
+      <div id="gview-tips" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+          <h2 class="font-bold text-sm text-cafe-espresso mb-2.5 flex items-center gap-1.5">
+            <i class="fa-solid fa-lightbulb text-amber-500"></i>間違えやすい「使い分け」ポイント
+          </h2>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-cafe-bg p-3 rounded-xl border border-stone-200">
+              <div class="font-bold text-cafe-espresso mb-1">🕒 時刻（〜時 〜分）</div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">○時 ＝ 固有数字</span>
+                <span class="text-stone-400">＋</span>
+                <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">○分 ＝ 漢数字</span>
+              </div>
+              <div class="mt-1.5 text-stone-600">
+                例：3時30分 ＝ <span class="kr-text font-bold text-cafe-espresso">세 시 삼십 분</span>（セ シ サムシプ プン）
+              </div>
+            </div>
+
+            <div class="bg-cafe-bg p-3 rounded-xl border border-stone-200">
+              <div class="font-bold text-cafe-espresso mb-1">🔁 同じ「번」でも意味が違う！</div>
+              <div class="space-y-1.5 mt-1">
+                <div class="flex justify-between items-center">
+                  <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">回数（〜回）＝ 固有数字</span>
+                  <span class="kr-text font-bold">한 번（1回）</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">番号（〜番）＝ 漢数字</span>
+                  <span class="kr-text font-bold">일 번（1番）</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-cafe-bg p-3 rounded-xl border border-stone-200">
+              <div class="font-bold text-cafe-espresso mb-1">📅 年齢（歳）と年月日</div>
+              <ul class="space-y-1 text-stone-600">
+                <li>・会話の年齢（〜歳）：<span class="text-amber-700 font-bold">固有数字</span>（<span class="kr-text font-bold">스무 살</span> / 20歳）</li>
+                <li>・〜年・〜月・〜日：<span class="text-blue-700 font-bold">漢数字</span>（<span class="kr-text font-bold">유월 삼일</span> / 6月3日）</li>
+              </ul>
+            </div>
+
+            <div class="bg-cafe-bg p-3 rounded-xl border border-stone-200">
+              <div class="font-bold text-cafe-espresso mb-1">🍽 お店・日常でよく使う違い</div>
+              <ul class="space-y-1 text-stone-600">
+                <li>・個数（〜個）：<span class="text-amber-700 font-bold">固有数字</span>（<span class="kr-text font-bold">두 개</span>）</li>
+                <li>・人数（〜人）：<span class="text-amber-700 font-bold">固有数字</span>（<span class="kr-text font-bold">세 명</span>）</li>
+                <li>・注文（〜人前）：<span class="text-blue-700 font-bold">漢数字</span>（<span class="kr-text font-bold">이 인분</span>）</li>
+                <li>・お金（〜ウォン）：<span class="text-blue-700 font-bold">漢数字</span>（<span class="kr-text font-bold">오천 원</span>）</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. データ定義（固有数字・漢数字・単位）
+    // ==========================================
+    const NATIVE_ONES = [
+      null,
+      { base: '하나', mod: '한', pronBase: 'ハナ', pronMod: 'ハン' },
+      { base: '둘', mod: '두', pronBase: 'トゥル', pronMod: 'トゥ', voicedBase: 'ドゥル', voicedMod: 'ドゥ' },
+      { base: '셋', mod: '세', pronBase: 'セッ', pronMod: 'セ' },
+      { base: '넷', mod: '네', pronBase: 'ネッ', pronMod: 'ネ' },
+      { base: '다섯', mod: '다섯', pronBase: 'タソッ', pronMod: 'タソッ', voicedBase: 'ダソッ', voicedMod: 'ダソッ' },
+      { base: '여섯', mod: '여섯', pronBase: 'ヨソッ', pronMod: 'ヨソッ' },
+      { base: '일곱', mod: '일곱', pronBase: 'イルゴプ', pronMod: 'イルゴプ' },
+      { base: '여덟', mod: '여덟', pronBase: 'ヨドル', pronMod: 'ヨドル' },
+      { base: '아홉', mod: '아홉', pronBase: 'アホプ', pronMod: 'アホプ' }
+    ];
+
+    const NATIVE_TENS = [
+      null,
+      { base: '열', mod: '열', pronBase: 'ヨル', pronMod: 'ヨル' },
+      { base: '스물', mod: '스무', pronBase: 'スムル', pronMod: 'スム' },
+      { base: '서른', mod: '서른', pronBase: 'ソルン', pronMod: 'ソルン' },
+      { base: '마흔', mod: '마흔', pronBase: 'マフン', pronMod: 'マフン' },
+      { base: '쉰', mod: '쉰', pronBase: 'シュィン', pronMod: 'シュィン' },
+      { base: '예순', mod: '예순', pronBase: 'イェスン', pronMod: 'イェスン' },
+      { base: '일흔', mod: '일흔', pronBase: 'イルン', pronMod: 'イルン' },
+      { base: '여든', mod: '여든', pronBase: 'ヨドゥン', pronMod: 'ヨドゥン' },
+      { base: '아흔', mod: '아흔', pronBase: 'アフン', pronMod: 'アフン' }
+    ];
+
+    const SINO_ONES = [
+      { kr: '영', pron: 'ヨン' },
+      { kr: '일', pron: 'イル' },
+      { kr: '이', pron: 'イ' },
+      { kr: '삼', pron: 'サム' },
+      { kr: '사', pron: 'サ' },
+      { kr: '오', pron: 'オ' },
+      { kr: '육', pron: 'ユク' },
+      { kr: '칠', pron: 'チル' },
+      { kr: '팔', pron: 'パル' },
+      { kr: '구', pron: 'ク' }
+    ];
+
+    // 固有数字の単位
+    const NATIVE_UNITS = [
+      { unit: '개', pron: 'ゲ', meaning: '〜個', items: ['りんご', 'みかん', 'パン', '卵'], emoji: '🍎', maxNum: 99 },
+      { unit: '명', pron: 'ミョン', meaning: '〜名（人）', items: ['人', '学生', '友達', 'お客さん'], emoji: '🧑', maxNum: 50 },
+      { unit: '살', pron: 'サル', meaning: '〜歳', emoji: '🎂', maxNum: 99, template: '{n}歳' },
+      { unit: '시', pron: 'シ', meaning: '〜時', emoji: '🕒', maxNum: 12, template: '{n}時' },
+      { unit: '마리', pron: 'マリ', meaning: '〜匹・頭・羽', items: ['猫', '犬', '鳥', '魚'], emoji: '🐱', maxNum: 40 },
+      { unit: '잔', pron: 'ジャン', meaning: '〜杯', items: ['コーヒー', 'お茶', '水', 'ビール'], emoji: '☕', maxNum: 25 },
+      { unit: '병', pron: 'ビョン', meaning: '〜本（瓶）', items: ['水', 'ジュース', '牛乳'], emoji: '🍾', maxNum: 30 },
+      { unit: '권', pron: 'グォン', meaning: '〜冊', items: ['本', 'ノート', '雑誌'], emoji: '📚', maxNum: 40 },
+      { unit: '번', pron: 'ボン', meaning: '〜回', emoji: '🔁', maxNum: 30, template: '{n}回', tip: '「〜回」の번は固有数字を使います！（番号の번は漢数字）' }
+    ];
+
+    // 漢数字の単位
+    const SINO_UNITS = [
+      { unit: '분', pron: 'ブン', meaning: '〜分', emoji: '⏱️', minNum: 1, maxNum: 59, template: '{n}分', tip: '時刻の「○分」や時間（〜分間）は漢数字を使います。' },
+      { unit: '원', pron: 'ウォン', meaning: '〜ウォン', emoji: '💰', specialPool: [100, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 9000], template: '{n}ウォン', tip: 'お金（ウォン）は漢数字で数えます。' },
+      { unit: '층', pron: 'チュン', meaning: '〜階', emoji: '🏢', minNum: 1, maxNum: 30, template: '{n}階' },
+      { unit: '월', pron: 'ウォル', meaning: '〜月', emoji: '📅', minNum: 1, maxNum: 12, template: '{n}月', tip: '月（월）は漢数字。6月＝유월、10月＝시월 の例外に注意！' },
+      { unit: '일', pron: 'イル', meaning: '〜日', emoji: '🗓️', minNum: 1, maxNum: 31, template: '{n}日' },
+      { unit: '번', pron: 'ボン', meaning: '〜番', emoji: '🔢', minNum: 1, maxNum: 99, template: '{n}番', tip: '「〜番」の번は漢数字を使います！（回数の번は固有数字）' },
+      { unit: '인분', pron: 'インブン', meaning: '〜人前', emoji: '🍽️', minNum: 1, maxNum: 10, template: '{n}人前', tip: '食堂で注文するときの「○人前（인분）」は漢数字です！' },
+      { unit: '호', pron: 'ホ', meaning: '〜号', emoji: '🚪', minNum: 1, maxNum: 99, template: '{n}号' }
+    ];
+
+    // ==========================================
+    // 2. 変換エンジン（固有数字 & 漢数字）
+    // ==========================================
+    function buildNativeNumber(num, hasUnit) {
+      const tenDigit = Math.floor(num / 10);
+      const oneDigit = num % 10;
+
+      let krParts = [];
+      let pronParts = [];
+      let breakdownParts = [];
+      let isException = false;
+      let tip = '';
+
+      if (tenDigit > 0) {
+        const tObj = NATIVE_TENS[tenDigit];
+        if (tenDigit === 2 && oneDigit === 0 && hasUnit) {
+          krParts.push(tObj.mod);
+          pronParts.push(tObj.pronMod);
+          breakdownParts.push(`20 (${tObj.base}→${tObj.mod})`);
+          isException = true;
+          tip = '20（스물）の後ろに単位がつくときは「스무」に変化します。';
+        } else {
+          krParts.push(tObj.base);
+          pronParts.push(tObj.pronBase);
+          breakdownParts.push(`${tenDigit * 10} (${tObj.base})`);
+        }
+      }
+
+      if (oneDigit > 0) {
+        const oObj = NATIVE_ONES[oneDigit];
+        const useMod = hasUnit && (oneDigit >= 1 && oneDigit <= 4);
+        const krStr = useMod ? oObj.mod : oObj.base;
+
+        // 2桁目以降に 2(둘/두) や 5(다섯) が来るときは有声音化（濁る）
+        let pronStr = '';
+        if (tenDigit > 0) {
+          pronStr = useMod ? (oObj.voicedMod || oObj.pronMod) : (oObj.voicedBase || oObj.pronBase);
+          if (oneDigit === 2 || oneDigit === 5) {
+            tip = tip || `前の文字につながって発音されるため、${oObj.base}が「${pronStr}」と濁ります（有声音化）。`;
+          }
+        } else {
+          pronStr = useMod ? oObj.pronMod : oObj.pronBase;
+        }
+
+        krParts.push(krStr);
+        pronParts.push(pronStr);
+
+        if (useMod) {
+          isException = true;
+          breakdownParts.push(`${oneDigit} (${oObj.base}→${oObj.mod})`);
+          tip = `1〜4の後ろに単位がつくときは「한・두・세・네」に短くなります。`;
+        } else {
+          breakdownParts.push(`${oneDigit} (${oObj.base})`);
+        }
+      }
+
+      return {
+        kr: krParts.join(''),
+        pron: pronParts.join(''),
+        breakdown: breakdownParts.join(' ＋ '),
+        isException,
+        tip
+      };
+    }
+
+    function buildSinoNumber(num, unitObj) {
+      // 特別例外：6月（유월）、10月（시월）
+      if (unitObj && unitObj.unit === '월') {
+        if (num === 6) {
+          return {
+            kr: '유',
+            pron: 'ユ',
+            breakdown: '6月例外 (육→유)',
+            isException: true,
+            tip: '6月は「육월」ではなくパッチムㄱが脱落して「유월（ユウォル）」になります！'
+          };
+        }
+        if (num === 10) {
+          return {
+            kr: '시',
+            pron: 'シ',
+            breakdown: '10月例外 (십→시)',
+            isException: true,
+            tip: '10月は「십월」ではなくパッチムㅂが脱落して「시월（シウォル）」になります！'
+          };
+        }
+      }
+
+      if (num === 0) {
+        return { kr: '영', pron: 'ヨン', breakdown: '0 (영)', isException: false, tip: '' };
+      }
+
+      const th = Math.floor(num / 1000);
+      const h = Math.floor((num % 1000) / 100);
+      const t = Math.floor((num % 100) / 10);
+      const o = num % 10;
+
+      let krParts = [];
+      let pronParts = [];
+      let breakdownParts = [];
+      let hasOneOmitted = false;
+
+      if (th > 0) {
+        if (th === 1) {
+          krParts.push('천');
+          pronParts.push('チョン');
+          breakdownParts.push('1000 (천)');
+          hasOneOmitted = true;
+        } else {
+          krParts.push(SINO_ONES[th].kr + '천');
+          pronParts.push(SINO_ONES[th].pron + 'チョン');
+          breakdownParts.push(`${th * 1000} (${SINO_ONES[th].kr}천)`);
+        }
+      }
+      if (h > 0) {
+        if (h === 1) {
+          krParts.push('백');
+          pronParts.push('ペク');
+          breakdownParts.push('100 (백)');
+          hasOneOmitted = true;
+        } else {
+          krParts.push(SINO_ONES[h].kr + '백');
+          pronParts.push(SINO_ONES[h].pron + 'ベク');
+          breakdownParts.push(`${h * 100} (${SINO_ONES[h].kr}백)`);
+        }
+      }
+      if (t > 0) {
+        if (t === 1) {
+          krParts.push('십');
+          pronParts.push('シプ');
+          breakdownParts.push('10 (십)');
+          hasOneOmitted = true;
+        } else {
+          krParts.push(SINO_ONES[t].kr + '십');
+          pronParts.push(SINO_ONES[t].pron + 'シプ');
+          breakdownParts.push(`${t * 10} (${SINO_ONES[t].kr}십)`);
+        }
+      }
+      if (o > 0) {
+        krParts.push(SINO_ONES[o].kr);
+        pronParts.push(SINO_ONES[o].pron);
+        breakdownParts.push(`${o} (${SINO_ONES[o].kr})`);
+      }
+
+      let tip = '';
+      if (hasOneOmitted) {
+        tip = '漢数字の「10・100・1000」の前につく「일（1）」は省略します。';
+      }
+
+      return {
+        kr: krParts.join(''),
+        pron: pronParts.join(''),
+        breakdown: breakdownParts.join(' ＋ '),
+        isException: false,
+        tip
+      };
+    }
+
+    // 漢数字＋単位の連音化・自然なカタカナ発音の簡易調整
+    function adjustSinoUnitPron(numKr, basePron, unitObj) {
+      if (!unitObj) return basePron;
+      const u = unitObj.unit;
+      // 代表的な連音化・発音調整
+      if (u === '월') {
+        if (numKr === '일') return 'イルォル';
+        if (numKr === '이') return 'イウォル';
+        if (numKr === '삼') return 'サムォル';
+        if (numKr === '사') return 'サウォル';
+        if (numKr === '오') return 'オウォル';
+        if (numKr === '유') return 'ユウォル';
+        if (numKr === '칠') return 'チルォル';
+        if (numKr === '팔') return 'パルォル';
+        if (numKr === '구') return 'クウォル';
+        if (numKr === '시') return 'シウォル';
+        if (numKr === '십일') return 'シビルォル';
+        if (numKr === '십이') return 'シビウォル';
+      }
+      if (u === '원' && numKr.endsWith('천')) {
+        return basePron.slice(0, -1) + 'ヌォン';
+      }
+      if (u === '원' && numKr.endsWith('백')) {
+        return basePron.slice(0, -1) + 'グォン';
+      }
+      if (u === '일' && numKr.endsWith('십')) {
+        return basePron.slice(0, -1) + 'ビル';
+      }
+      return `${basePron} ${unitObj.pron}`;
+    }
+
+    // ==========================================
+    // 3. 状態管理
+    // ==========================================
+    let state = {
+      mode: 1, // 1:固有のみ, 2:固有+単位, 3:漢のみ, 4:漢+単位, 5:ミックス
+      showSystemBadgeInMix: true,
+      currentQ: null,
+      qIndex: 1,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      answered: false,
+      history: [],
+      isComposing: false
+    };
+
+    const elInput = document.getElementById('answer-input');
+    const elSubmitBtn = document.getElementById('submit-btn');
+    const elFeedback = document.getElementById('feedback-card');
+    const elHintBox = document.getElementById('hint-box');
+    const elClearBtn = document.getElementById('clear-btn');
+
+    // ==========================================
+    // 4. 問題生成
+    // ==========================================
+    function generateQuestion() {
+      let system = 'native'; // 'native' or 'sino'
+      let unitObj = null;
+      let num = 1;
+
+      if (state.mode === 1) {
+        system = 'native';
+        num = Math.floor(Math.random() * 99) + 1;
+      } else if (state.mode === 2) {
+        system = 'native';
+        unitObj = NATIVE_UNITS[Math.floor(Math.random() * NATIVE_UNITS.length)];
+        // 変形する数字を少し高確率で出題
+        if (Math.random() < 0.45) {
+          const pool = [1, 2, 3, 4, 11, 12, 13, 14, 20, 21, 22, 23, 24, 31, 32, 33, 34, 41, 42]
+            .filter(n => n <= unitObj.maxNum);
+          num = pool[Math.floor(Math.random() * pool.length)];
+        } else {
+          num = Math.floor(Math.random() * unitObj.maxNum) + 1;
+        }
+      } else if (state.mode === 3) {
+        system = 'sino';
+        const r = Math.random();
+        if (r < 0.45) {
+          num = Math.floor(Math.random() * 99) + 1; // 1〜99
+        } else if (r < 0.85) {
+          num = Math.floor(Math.random() * 900) + 100; // 100〜999
+        } else {
+          num = (Math.floor(Math.random() * 9) + 1) * 1000 + Math.floor(Math.random() * 9) * 100; // 1000〜9800
+        }
+      } else if (state.mode === 4) {
+        system = 'sino';
+        unitObj = SINO_UNITS[Math.floor(Math.random() * SINO_UNITS.length)];
+        num = pickSinoNumForUnit(unitObj);
+      } else if (state.mode === 5) {
+        // ミックス特訓：固有数字＋単位 or 漢数字＋単位 をランダムに出題
+        if (Math.random() < 0.5) {
+          system = 'native';
+          unitObj = NATIVE_UNITS[Math.floor(Math.random() * NATIVE_UNITS.length)];
+          num = Math.floor(Math.random() * Math.min(unitObj.maxNum, 30)) + 1;
+        } else {
+          system = 'sino';
+          unitObj = SINO_UNITS[Math.floor(Math.random() * SINO_UNITS.length)];
+          num = pickSinoNumForUnit(unitObj);
+        }
+      }
+
+      const hasUnit = unitObj !== null;
+      const numData = system === 'native'
+        ? buildNativeNumber(num, hasUnit)
+        : buildSinoNumber(num, unitObj);
+
+      let jpPrompt = '';
+      let subPrompt = '';
+      let emoji = '🔢';
+      let fullKr = numData.kr;
+      let fullPron = numData.pron;
+      let fullBreakdown = numData.breakdown;
+      let tip = numData.tip || (unitObj && unitObj.tip) || '';
+
+      if (hasUnit) {
+        emoji = unitObj.emoji;
+        const formattedNum = num.toLocaleString();
+        if (unitObj.template) {
+          jpPrompt = unitObj.template.replace('{n}', formattedNum);
+          subPrompt = `単位「${unitObj.unit}」をつけて入力`;
+        } else {
+          const item = unitObj.items[Math.floor(Math.random() * unitObj.items.length)];
+          jpPrompt = `${item} ${formattedNum}${unitObj.meaning.replace('〜', '')}`;
+          subPrompt = `数字＋単位（${unitObj.unit}）で入力`;
+        }
+        fullKr = `${numData.kr} ${unitObj.unit}`;
+        fullPron = system === 'sino'
+          ? adjustSinoUnitPron(numData.kr, numData.pron, unitObj)
+          : `${numData.pron} ${unitObj.pron}`;
+        fullBreakdown = `${numData.breakdown} ＋ 単位 (${unitObj.unit})`;
+      } else {
+        jpPrompt = num.toLocaleString();
+        subPrompt = system === 'native'
+          ? '固有数字で入力 (1〜99)'
+          : '漢数字で入力';
+      }
+
+      state.currentQ = {
+        system,
+        num,
+        unitObj,
+        hasUnit,
+        jpPrompt,
+        subPrompt,
+        emoji,
+        answerKr: fullKr,
+        answerNoSpace: fullKr.replace(/\s+/g, ''),
+        pron: fullPron,
+        breakdown: fullBreakdown,
+        isException: numData.isException,
+        tip
+      };
+
+      renderQuestion();
+    }
+
+    function pickSinoNumForUnit(unitObj) {
+      if (unitObj.specialPool) {
+        return unitObj.specialPool[Math.floor(Math.random() * unitObj.specialPool.length)];
+      }
+      // 月のときは6月・10月を少し多めに出題
+      if (unitObj.unit === '월' && Math.random() < 0.35) {
+        return Math.random() < 0.5 ? 6 : 10;
+      }
+      return Math.floor(Math.random() * (unitObj.maxNum - unitObj.minNum + 1)) + unitObj.minNum;
+    }
+
+    function renderQuestion() {
+      const q = state.currentQ;
+      state.answered = false;
+
+      document.getElementById('question-progress').textContent = state.qIndex;
+      document.getElementById('q-emoji').textContent = q.emoji;
+      document.getElementById('q-sub').textContent = q.subPrompt;
+      document.getElementById('q-main').textContent = q.jpPrompt;
+
+      updateSystemBadgeVisibility();
+
+      // 変化・例外タグ
+      const exTag = document.getElementById('exception-tag');
+      if (q.isException && !(state.mode === 5 && !state.showSystemBadgeInMix)) {
+        exTag.classList.remove('hidden');
+      } else {
+        exTag.classList.add('hidden');
+      }
+
+      // 入力欄リセット
+      elInput.value = '';
+      elInput.disabled = false;
+      elInput.placeholder = q.system === 'native'
+        ? 'ハングルを入力 (例: 한 개)'
+        : 'ハングルを入力 (例: 삼십 분)';
+      if (state.mode === 5) elInput.placeholder = 'ハングルを入力';
+
+      elInput.className = 'kr-text w-full text-center text-xl font-bold py-3.5 px-4 rounded-2xl border-2 border-stone-300 bg-white focus:border-cafe-mocha focus:outline-none transition shadow-sm';
+      elClearBtn.classList.add('hidden');
+
+      elHintBox.classList.add('hidden');
+      elFeedback.classList.add('hidden');
+      document.getElementById('helper-buttons').classList.remove('hidden');
+
+      elSubmitBtn.innerHTML = '<span>回答する</span><i class="fa-solid fa-check"></i>';
+      elSubmitBtn.className = 'flex-1 bg-cafe-mocha hover:bg-cafe-espresso active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-base';
+
+      setTimeout(() => elInput.focus(), 50);
+    }
+
+    function updateSystemBadgeVisibility() {
+      const badge = document.getElementById('system-badge');
+      const q = state.currentQ;
+      if (!q) return;
+
+      if (state.mode === 5 && !state.showSystemBadgeInMix && !state.answered) {
+        badge.textContent = '【？ 使い分け】';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md border bg-stone-100 text-stone-500 border-stone-300';
+      } else if (q.system === 'native') {
+        badge.textContent = '【固有数字】';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md border bg-cafe-nativeBg text-cafe-native border-amber-300';
+      } else {
+        badge.textContent = '【漢数字】';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-md border bg-cafe-sinoBg text-cafe-sino border-blue-300';
+      }
+    }
+
+    function toggleSystemBadge() {
+      state.showSystemBadgeInMix = document.getElementById('show-system-badge-toggle').checked;
+      updateSystemBadgeVisibility();
+    }
+
+    // ==========================================
+    // 5. 回答判定
+    // ==========================================
+    function handlePrimaryAction() {
+      if (!state.answered) {
+        checkAnswer();
+      } else {
+        nextQuestion();
+      }
+    }
+
+    function checkAnswer() {
+      const rawVal = elInput.value.trim();
+      if (!rawVal) {
+        elInput.classList.add('animate-shake');
+        setTimeout(() => elInput.classList.remove('animate-shake'), 350);
+        elInput.focus();
+        return;
+      }
+
+      const q = state.currentQ;
+      const normalizedInput = rawVal.replace(/\s+/g, '');
+      const isCorrect = normalizedInput === q.answerNoSpace;
+      const hasExactSpace = rawVal.replace(/\s+/g, ' ') === q.answerKr;
+
+      finalizeQuestion(isCorrect, rawVal, hasExactSpace, false);
+    }
+
+    function giveUp() {
+      if (state.answered) return;
+      finalizeQuestion(false, '（スキップ）', false, true);
+    }
+
+    function finalizeQuestion(isCorrect, userInput, hasExactSpace, isSkipped) {
+      state.answered = true;
+      elInput.disabled = true;
+      elClearBtn.classList.add('hidden');
+      document.getElementById('helper-buttons').classList.add('hidden');
+      updateSystemBadgeVisibility();
+
+      const q = state.currentQ;
+
+      if (isCorrect) {
+        state.score++;
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      } else {
+        state.streak = 0;
+      }
+      document.getElementById('streak-count').textContent = state.streak;
+
+      state.history.push({
+        jp: q.jpPrompt,
+        system: q.system,
+        correctKr: q.answerKr,
+        pron: q.pron,
+        userInput,
+        isCorrect
+      });
+
+      // フィードバックUI
+      elFeedback.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+      const fbIcon = document.getElementById('fb-icon');
+      const fbTitle = document.getElementById('fb-title');
+      const fbNote = document.getElementById('fb-note');
+      const fbSpaceBadge = document.getElementById('fb-space-badge');
+
+      if (isCorrect) {
+        elFeedback.classList.add('bg-emerald-50', 'border-emerald-300');
+        elInput.classList.remove('border-stone-300');
+        elInput.classList.add('border-cafe-matcha', 'bg-emerald-50/40');
+        fbIcon.textContent = '⭕';
+        fbTitle.textContent = '正解！素晴らしい！';
+        fbTitle.className = 'font-black text-base text-emerald-800';
+        fbNote.textContent = q.isException ? '変化・例外ルールも完璧です！' : '正確なハングル入力です！';
+        if (q.hasUnit) {
+          fbSpaceBadge.classList.remove('hidden');
+          fbSpaceBadge.textContent = hasExactSpace ? '分かち書き完璧✨' : 'スペース省略OK';
+        } else {
+          fbSpaceBadge.classList.add('hidden');
+        }
+      } else {
+        elFeedback.classList.add('bg-rose-50', 'border-rose-300');
+        elInput.classList.remove('border-stone-300');
+        elInput.classList.add('border-cafe-berry', 'bg-rose-50/40');
+        fbIcon.textContent = isSkipped ? '💡' : '❌';
+        fbTitle.textContent = isSkipped ? '答えを確認しましょう' : 'おしい！確認しよう';
+        fbTitle.className = 'font-black text-base text-rose-800';
+        fbNote.textContent = isSkipped ? '下の表記と発音を覚えて次へ！' : `あなたの入力: ${userInput}`;
+        fbSpaceBadge.classList.add('hidden');
+      }
+
+      const fbSysLabel = document.getElementById('fb-system-label');
+      if (q.system === 'native') {
+        fbSysLabel.textContent = '固有数字';
+        fbSysLabel.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+      } else {
+        fbSysLabel.textContent = '漢数字';
+        fbSysLabel.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800';
+      }
+
+      document.getElementById('fb-correct-kr').textContent = q.answerKr;
+      document.getElementById('fb-pronunciation').textContent = q.pron;
+      document.getElementById('fb-breakdown').textContent = `内訳：${q.breakdown}`;
+
+      const fbTip = document.getElementById('fb-tip');
+      if (q.tip) {
+        fbTip.textContent = `💡 ${q.tip}`;
+        fbTip.classList.remove('hidden');
+      } else {
+        fbTip.classList.add('hidden');
+      }
+
+      const isLast = state.qIndex >= 10;
+      elSubmitBtn.innerHTML = isLast
+        ? '<span>結果を見る</span><i class="fa-solid fa-flag-checkered"></i>'
+        : '<span>次の問題へ</span><i class="fa-solid fa-arrow-right"></i>';
+      elSubmitBtn.className = 'flex-1 bg-cafe-matcha hover:opacity-95 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-base';
+    }
+
+    function nextQuestion() {
+      if (state.qIndex >= 10) {
+        showResult();
+      } else {
+        state.qIndex++;
+        generateQuestion();
+      }
+    }
+
+    // ==========================================
+    // 6. ヒント
+    // ==========================================
+    function showHint(type) {
+      const q = state.currentQ;
+      const hintText = document.getElementById('hint-text');
+
+      if (type === 'rule') {
+        const sysName = q.system === 'native' ? '固有数字' : '漢数字';
+        if (q.tip) {
+          hintText.textContent = `【${sysName}】 ${q.tip}`;
+        } else {
+          hintText.textContent = `この問題は【${sysName}】で数えます。${q.hasUnit ? `単位は「${q.unitObj.unit}」です。` : ''}`;
+        }
+      } else if (type === 'initial') {
+        hintText.textContent = `最初の文字は「 ${q.answerKr.charAt(0)} 」です（全 ${q.answerNoSpace.length} 文字）。`;
+      }
+
+      elHintBox.classList.remove('hidden');
+      elInput.focus();
+    }
+
+    // ==========================================
+    // 7. リザルト・モード・タブ制御
+    // ==========================================
+    function showResult() {
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-result').classList.remove('hidden');
+
+      const rate = Math.round((state.score / 10) * 100);
+      document.getElementById('res-score').textContent = state.score;
+      document.getElementById('res-rate').textContent = rate;
+      document.getElementById('res-max-streak').textContent = state.maxStreak;
+
+      document.getElementById('res-emoji').textContent = rate === 100 ? '👑' : (rate >= 70 ? '🎉' : '💪');
+      document.getElementById('res-comment').textContent = rate === 100
+        ? '全問正解！固有数字も漢数字も完璧です！'
+        : rate >= 70 ? '素晴らしい成績です！' : '早見表も活用しながら再挑戦しましょう！';
+
+      document.getElementById('review-list').innerHTML = state.history.map((item, idx) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border ${item.isCorrect ? 'bg-emerald-50/40 border-emerald-200/70' : 'bg-rose-50/50 border-rose-200'}">
+          <div>
+            <div class="text-xs font-bold text-stone-700 flex items-center gap-1">
+              <span>${item.isCorrect ? '⭕' : '❌'}</span>
+              <span>${idx + 1}. ${item.jp}</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded ${item.system === 'native' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
+                ${item.system === 'native' ? '固有' : '漢'}
+              </span>
+            </div>
+            ${!item.isCorrect ? `<div class="text-[11px] text-rose-600 mt-0.5">入力: ${item.userInput}</div>` : ''}
+          </div>
+          <div class="text-right">
+            <div class="kr-text font-black text-sm text-cafe-espresso">${item.correctKr}</div>
+            <div class="text-[10px] text-stone-500">${item.pron}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startNextSet() {
+      state.qIndex = 1;
+      state.score = 0;
+      state.maxStreak = 0;
+      state.history = [];
+      document.getElementById('view-result').classList.add('hidden');
+      document.getElementById('view-quiz').classList.remove('hidden');
+      generateQuestion();
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      const activeStyles = {
+        1: 'bg-cafe-native text-white border-cafe-native',
+        2: 'bg-cafe-native text-white border-cafe-native',
+        3: 'bg-cafe-sino text-white border-cafe-sino',
+        4: 'bg-cafe-sino text-white border-cafe-sino',
+        5: 'bg-cafe-mocha text-white border-cafe-mocha'
+      };
+      [1, 2, 3, 4, 5].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        btn.className = `mode-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${m === newMode ? activeStyles[m] : 'bg-white text-stone-600 border-stone-200'}`;
+      });
+
+      const mixBar = document.getElementById('mix-toggle-bar');
+      if (newMode === 5) {
+        mixBar.classList.remove('hidden');
+      } else {
+        mixBar.classList.add('hidden');
+      }
+
+      startNextSet();
+    }
+
+    function switchTab(tab) {
+      const quizView = document.getElementById('view-quiz');
+      const resultView = document.getElementById('view-result');
+      const guideView = document.getElementById('view-guide');
+      const tabQuiz = document.getElementById('tab-quiz');
+      const tabGuide = document.getElementById('tab-guide');
+
+      if (tab === 'quiz') {
+        guideView.classList.add('hidden');
+        if (state.qIndex > 10) resultView.classList.remove('hidden');
+        else quizView.classList.remove('hidden');
+        tabQuiz.className = 'py-1.5 text-xs font-bold rounded-lg bg-white text-cafe-espresso shadow-sm transition';
+        tabGuide.className = 'py-1.5 text-xs font-bold rounded-lg text-stone-600 hover:text-cafe-espresso transition';
+      } else {
+        quizView.classList.add('hidden');
+        resultView.classList.add('hidden');
+        guideView.classList.remove('hidden');
+        tabGuide.className = 'py-1.5 text-xs font-bold rounded-lg bg-white text-cafe-espresso shadow-sm transition';
+        tabQuiz.className = 'py-1.5 text-xs font-bold rounded-lg text-stone-600 hover:text-cafe-espresso transition';
+      }
+    }
+
+    function switchGuideTab(sub) {
+      ['native', 'sino', 'tips'].forEach(key => {
+        const view = document.getElementById(`gview-${key}`);
+        const btn = document.getElementById(`gtab-${key}`);
+        if (key === sub) {
+          view.classList.remove('hidden');
+          const color = key === 'native' ? 'text-cafe-native' : (key === 'sino' ? 'text-cafe-sino' : 'text-cafe-espresso');
+          btn.className = `py-1.5 rounded-lg bg-white ${color} shadow-sm transition`;
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'py-1.5 rounded-lg text-stone-600 transition';
+        }
+      });
+    }
+
+    function clearInput() {
+      elInput.value = '';
+      elClearBtn.classList.add('hidden');
+      elInput.focus();
+    }
+
+    // ==========================================
+    // 8. IME & キーボード制御
+    // ==========================================
+    elInput.addEventListener('compositionstart', () => { state.isComposing = true; });
+    elInput.addEventListener('compositionend', () => { state.isComposing = false; });
+    elInput.addEventListener('input', () => {
+      if (elInput.value.length > 0 && !state.answered) elClearBtn.classList.remove('hidden');
+      else elClearBtn.classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (e.isComposing || state.isComposing || e.keyCode === 229) return;
+        if (!document.getElementById('view-quiz').classList.contains('hidden')) {
+          e.preventDefault();
+          handlePrimaryAction();
+        }
+      }
+    });
+
+    // ==========================================
+    // 9. 早見表レンダリング
+    // ==========================================
+    function initGuideTables() {
+      // 固有数字 1〜10
+      let nOnes = '<div class="font-bold text-cafe-native mb-1">1 〜 10</div>';
+      for (let i = 1; i <= 9; i++) {
+        nOnes += `<div class="flex justify-between"><span>${i}</span><span class="kr-text font-bold">${NATIVE_ONES[i].base} <span class="text-stone-400 font-normal">(${NATIVE_ONES[i].pronBase})</span></span></div>`;
+      }
+      nOnes += `<div class="flex justify-between"><span>10</span><span class="kr-text font-bold">${NATIVE_TENS[1].base} <span class="text-stone-400 font-normal">(${NATIVE_TENS[1].pronBase})</span></span></div>`;
+      document.getElementById('ref-native-ones').innerHTML = nOnes;
+
+      // 固有数字 20〜90
+      let nTens = '<div class="font-bold text-cafe-native mb-1">20 〜 90</div>';
+      for (let i = 2; i <= 9; i++) {
+        nTens += `<div class="flex justify-between"><span>${i * 10}</span><span class="kr-text font-bold">${NATIVE_TENS[i].base} <span class="text-stone-400 font-normal">(${NATIVE_TENS[i].pronBase})</span></span></div>`;
+      }
+      document.getElementById('ref-native-tens').innerHTML = nTens;
+
+      // 固有数字 単位
+      document.getElementById('ref-native-units').innerHTML = NATIVE_UNITS.map(u => `
+        <div class="py-1.5 flex items-center justify-between">
+          <div><span class="mr-1">${u.emoji}</span><span class="kr-text font-black text-cafe-espresso">${u.unit}</span> <span class="text-stone-400">(${u.pron})</span> <span class="font-bold text-stone-700 ml-1">${u.meaning}</span></div>
+          <span class="kr-text text-[11px] font-bold text-cafe-native bg-cafe-nativeBg px-2 py-0.5 rounded">한 ${u.unit} / 두 ${u.unit}</span>
+        </div>
+      `).join('');
+
+      // 漢数字 0〜10
+      let sOnes = '<div class="font-bold text-cafe-sino mb-1">0 〜 10</div>';
+      for (let i = 0; i <= 9; i++) {
+        sOnes += `<div class="flex justify-between"><span>${i}</span><span class="kr-text font-bold">${SINO_ONES[i].kr} <span class="text-stone-400 font-normal">(${SINO_ONES[i].pron})</span></span></div>`;
+      }
+      sOnes += `<div class="flex justify-between"><span>10</span><span class="kr-text font-bold">십 <span class="text-stone-400 font-normal">(シプ)</span></span></div>`;
+      document.getElementById('ref-sino-ones').innerHTML = sOnes;
+
+      // 漢数字 桁
+      document.getElementById('ref-sino-digits').innerHTML = `
+        <div class="font-bold text-cafe-sino mb-1">大きな桁</div>
+        <div class="flex justify-between"><span>10</span><span class="kr-text font-bold">십 (シプ)</span></div>
+        <div class="flex justify-between"><span>100</span><span class="kr-text font-bold">백 (ペク)</span></div>
+        <div class="flex justify-between"><span>1,000</span><span class="kr-text font-bold">천 (チョン)</span></div>
+        <div class="flex justify-between"><span>10,000</span><span class="kr-text font-bold">만 (マン)</span></div>
+      `;
+
+      // 漢数字 単位
+      document.getElementById('ref-sino-units').innerHTML = SINO_UNITS.map(u => `
+        <div class="py-1.5 flex items-center justify-between">
+          <div><span class="mr-1">${u.emoji}</span><span class="kr-text font-black text-cafe-espresso">${u.unit}</span> <span class="text-stone-400">(${u.pron})</span> <span class="font-bold text-stone-700 ml-1">${u.meaning}</span></div>
+          <span class="kr-text text-[11px] font-bold text-cafe-sino bg-cafe-sinoBg px-2 py-0.5 rounded">${u.unit === '월' ? '유월(6月)' : `일 ${u.unit}`}</span>
+        </div>
+      `).join('');
+    }
+
+    initGuideTables();
+    generateQuestion();
+  </script>
+</body>
+</html>
